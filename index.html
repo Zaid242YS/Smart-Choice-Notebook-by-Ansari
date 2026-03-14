@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Notebook Dashboard</title>
+  <style>
+    :root{
+      --bg:#081a33;
+      --panel:#0f2749;
+      --panel-2:#14345f;
+      --line:#244b82;
+      --text:#ffffff;
+      --muted:#c7d7f2;
+      --accent:#5fa8ff;
+      --accent-2:#87c4ff;
+      --success:#4dd4a4;
+      --warning:#ffd166;
+      --danger:#ff7b7b;
+      --shadow:0 12px 28px rgba(0,0,0,0.28);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(135deg,#071425,#0d2446 55%,#163866);
+      color:var(--text);
+    }
+
+    .app-shell{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:2rem;
+      letter-spacing:.3px;
+    }
+
+    .brand p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 16px;
+      font-size:.95rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+      opacity:.96;
+    }
+
+    .btn-primary{ background:var(--accent); color:#071425; }
+    .btn-secondary{ background:#ffffff; color:#0c2443; }
+    .btn-danger{ background:var(--danger); color:#fff; }
+    .btn-dark{ background:#0a1b33; color:#fff; border:1px solid var(--line); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr 1.3fr;
+      gap:20px;
+    }
+
+    .panel{
+      background:rgba(15,39,73,.95);
+      border:1px solid rgba(135,196,255,.15);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+
+    .panel h2, .panel h3{
+      margin-top:0;
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .section-title p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .form-group.full{
+      grid-column:1 / -1;
+    }
+
+    label{
+      font-weight:700;
+      color:#e7f0ff;
+      font-size:.92rem;
+    }
+
+    input, select, textarea{
+      width:100%;
+      background:#0a1b33;
+      color:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 12px;
+      font-size:.95rem;
+      outline:none;
+    }
+
+    textarea{
+      min-height:140px;
+      resize:vertical;
+    }
+
+    input::placeholder, textarea::placeholder{
+      color:#9cb6dc;
+    }
+
+    .mini-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .stat-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .stat-card small{
+      display:block;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-size:.85rem;
+    }
+
+    .stat-card strong{
+      font-size:1.5rem;
+    }
+
+    .dashboard-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      margin-top:10px;
+    }
+
+    .chart-box{
+      background:#0a1b33;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      min-height:320px;
+    }
+
+    canvas{
+      width:100%;
+      height:240px;
+      display:block;
+      margin-top:10px;
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border-radius:12px;
+    }
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 14px;
+      margin-top:12px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .legend span{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .dot{
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      display:inline-block;
+    }
+
+    .entries-wrap{
+      margin-top:18px;
+    }
+
+    .table-shell{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#0a1b33;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:920px;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.07);
+      vertical-align:top;
+      text-align:left;
+      font-size:.93rem;
+    }
+
+    th{
+      background:#102748;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+
+    td{
+      color:#edf4ff;
+    }
+
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      display:inline-block;
+      font-size:.82rem;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+    .priority-high{ background:rgba(255,123,123,.18); color:#ffd2d2; }
+    .priority-medium{ background:rgba(255,209,102,.18); color:#ffe6a4; }
+    .priority-low{ background:rgba(77,212,164,.18); color:#c5ffea; }
+
+    .status-open{ background:rgba(95,168,255,.18); color:#d9ebff; }
+    .status-progress{ background:rgba(255,209,102,.18); color:#fff0b8; }
+    .status-done{ background:rgba(77,212,164,.18); color:#c6ffed; }
+
+    .table-buttons{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .small-btn{
+      padding:8px 10px;
+      border-radius:10px;
+      font-size:.82rem;
+      font-weight:700;
+    }
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:22px;
+    }
+
+    .footer-note{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:.87rem;
+    }
+
+    @media (max-width: 1100px){
+      .grid{ grid-template-columns:1fr; }
+      .stats{ grid-template-columns:repeat(2,1fr); }
+      .dashboard-grid{ grid-template-columns:1fr; }
+    }
+
+    @media (max-width: 640px){
+      .form-grid{ grid-template-columns:1fr; }
+      .stats{ grid-template-columns:1fr; }
+      .topbar{ align-items:flex-start; }
+    }
+
+    @media print{
+      body{
+        background:#fff !important;
+        color:#000 !important;
+      }
+      .app-shell{
+        max-width:none;
+        padding:0;
+      }
+      .topbar .actions,
+      .mini-actions,
+      .table-buttons,
+      .footer-note{
+        display:none !important;
+      }
+      .panel, .chart-box, .table-shell, input, textarea, select{
+        box-shadow:none !important;
+        border:1px solid #ccc !important;
+        background:#fff !important;
+        color:#000 !important;
+      }
+      .brand p, .section-title p, .stat-card small{
+        color:#333 !important;
+      }
+      .grid, .dashboard-grid{
+        display:block;
+      }
+      .panel{
+        margin-bottom:18px;
+      }
+      canvas{
+        background:#fff !important;
+      }
+      th{
+        background:#f3f3f3 !important;
+        color:#000 !important;
+      }
+      td, th{
+        color:#000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Digital Notebook Dashboard</h1>
+        <p>Capture notes, manage entries, view graphics, print reports, and save PDF-ready summaries.</p>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="saveEntry()">Save Entry</button>
+        <button class="btn-secondary" onclick="printReport()">Print / Save PDF</button>
+        <button class="btn-dark" onclick="clearForm()">Clear Screen</button>
+        <button class="btn-danger" onclick="clearAllEntries()">Clear All Data</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT PANEL -->
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Notebook Input</h2>
+            <p>Add business notes, ideas, tasks, meetings, research, or planning entries.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="entryTitle">Title</label>
+            <input id="entryTitle" type="text" placeholder="Example: Meta Ads Campaign Ideas" />
+          </div>
+
+          <div class="form-group">
+            <label for="entryDate">Date</label>
+            <input id="entryDate" type="date" />
+          </div>
+
+          <div class="form-group">
+            <label for="entryCategory">Category</label>
+            <select id="entryCategory">
+              <option value="Ideas">Ideas</option>
+              <option value="Tasks">Tasks</option>
+              <option value="Meetings">Meetings</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Research">Research</option>
+              <option value="Operations">Operations</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="entryPriority">Priority</label>
+            <select id="entryPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="entryStatus">Status</label>
+            <select id="entryStatus">
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="entryOwner">Owner</label>
+            <input id="entryOwner" type="text" placeholder="Example: Zaid" />
+          </div>
+
+          <div class="form-group full">
+            <label for="entryTags">Tags</label>
+            <input id="entryTags" type="text" placeholder="Example: ads, ebook, launch, dashboard" />
+          </div>
+
+          <div class="form-group full">
+            <label for="entryNote">Detailed Note</label>
+            <textarea id="entryNote" placeholder="Write your notebook entry here..."></textarea>
+          </div>
+        </div>
+
+        <div class="mini-actions">
+          <button class="btn-primary" onclick="saveEntry()">Add to Dashboard</button>
+          <button class="btn-dark" onclick="clearForm()">Clear Screen</button>
+        </div>
+
+        <p class="footer-note">
+          Tip: Use Print / Save PDF to create a clean report from your browser’s print dialog.
+        </p>
+      </section>
+
+      <!-- RIGHT PANEL -->
+      <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p>See totals, status distribution, category activity, and your saved entries.</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <small>Total Entries</small>
+            <strong id="totalEntries">0</strong>
+          </div>
+          <div class="stat-card">
+            <small>Open Items</small>
+            <strong id="openEntries">0</strong>
+          </div>
+          <div class="stat-card">
+            <small>In Progress</small>
+            <strong id="progressEntries">0</strong>
+          </div>
+          <div class="stat-card">
+            <small>Completed</small>
+            <strong id="doneEntries">0</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="chart-box">
+            <h3>Category Graphic Display</h3>
+            <canvas id="categoryChart" width="520" height="240"></canvas>
+            <div class="legend" id="categoryLegend"></div>
+          </div>
+
+          <div class="chart-box">
+            <h3>Status Graphic Display</h3>
+            <canvas id="statusChart" width="520" height="240"></canvas>
+            <div class="legend">
+              <span><i class="dot" style="background:#5fa8ff"></i> Open</span>
+              <span><i class="dot" style="background:#ffd166"></i> In Progress</span>
+              <span><i class="dot" style="background:#4dd4a4"></i> Done</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="entries-wrap">
+          <h3>Saved Notebook Entries</h3>
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Owner</th>
+                  <th>Tags</th>
+                  <th>Note</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="entryTableBody">
+                <tr>
+                  <td colspan="9" class="empty">No entries yet. Add your first notebook item.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "digitalNotebookDashboardEntries";
+    let editingId = null;
+
+    const categoryColors = {
+      Ideas: "#5fa8ff",
+      Tasks: "#87c4ff",
+      Meetings: "#4dd4a4",
+      Finance: "#ffd166",
+      Marketing: "#ff9f68",
+      Research: "#d291ff",
+      Operations: "#ff7b7b"
+    };
+
+    function getEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d)) return dateStr;
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getPriorityBadge(priority) {
+      const cls = priority === "High" ? "priority-high" : priority === "Low" ? "priority-low" : "priority-medium";
+      return `<span class="badge ${cls}">${escapeHtml(priority)}</span>`;
+    }
+
+    function getStatusBadge(status) {
+      const cls = status === "Done" ? "status-done" : status === "In Progress" ? "status-progress" : "status-open";
+      return `<span class="badge ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    function clearForm() {
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryDate").value = "";
+      document.getElementById("entryCategory").value = "Ideas";
+      document.getElementById("entryPriority").value = "Medium";
+      document.getElementById("entryStatus").value = "Open";
+      document.getElementById("entryOwner").value = "";
+      document.getElementById("entryTags").value = "";
+      document.getElementById("entryNote").value = "";
+      editingId = null;
+    }
+
+    function saveEntry() {
+      const title = document.getElementById("entryTitle").value.trim();
+      const date = document.getElementById("entryDate").value;
+      const category = document.getElementById("entryCategory").value;
+      const priority = document.getElementById("entryPriority").value;
+      const status = document.getElementById("entryStatus").value;
+      const owner = document.getElementById("entryOwner").value.trim();
+      const tags = document.getElementById("entryTags").value.trim();
+      const note = document.getElementById("entryNote").value.trim();
+
+      if (!title || !note) {
+        alert("Please enter at least a title and a detailed note.");
+        return;
+      }
+
+      const entries = getEntries();
+
+      const payload = {
+        id: editingId || Date.now(),
+        title,
+        date,
+        category,
+        priority,
+        status,
+        owner,
+        tags,
+        note,
+        createdAt: new Date().toISOString()
+      };
+
+      if (editingId) {
+        const index = entries.findIndex(item => item.id === editingId);
+        if (index > -1) entries[index] = payload;
+      } else {
+        entries.unshift(payload);
+      }
+
+      setEntries(entries);
+      clearForm();
+      renderAll();
+    }
+
+    function editEntry(id) {
+      const entries = getEntries();
+      const item = entries.find(entry => entry.id === id);
+      if (!item) return;
+
+      document.getElementById("entryTitle").value = item.title || "";
+      document.getElementById("entryDate").value = item.date || "";
+      document.getElementById("entryCategory").value = item.category || "Ideas";
+      document.getElementById("entryPriority").value = item.priority || "Medium";
+      document.getElementById("entryStatus").value = item.status || "Open";
+      document.getElementById("entryOwner").value = item.owner || "";
+      document.getElementById("entryTags").value = item.tags || "";
+      document.getElementById("entryNote").value = item.note || "";
+      editingId = item.id;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteEntry(id) {
+      const entries = getEntries().filter(entry => entry.id !== id);
+      setEntries(entries);
+      renderAll();
+    }
+
+    function clearAllEntries() {
+      const confirmed = confirm("This will remove all saved notebook data. Continue?");
+      if (!confirmed) return;
+      localStorage.removeItem(STORAGE_KEY);
+      clearForm();
+      renderAll();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("entryTableBody");
+      const entries = getEntries();
+
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty">No entries yet. Add your first notebook item.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map(item => `
+        <tr>
+          <td>${escapeHtml(formatDate(item.date))}</td>
+          <td><strong>${escapeHtml(item.title)}</strong></td>
+          <td>${escapeHtml(item.category)}</td>
+          <td>${getPriorityBadge(item.priority)}</td>
+          <td>${getStatusBadge(item.status)}</td>
+          <td>${escapeHtml(item.owner || "-")}</td>
+          <td>${escapeHtml(item.tags || "-")}</td>
+          <td>${escapeHtml(item.note)}</td>
+          <td>
+            <div class="table-buttons">
+              <button class="small-btn btn-primary" onclick="editEntry(${item.id})">Edit</button>
+              <button class="small-btn btn-danger" onclick="deleteEntry(${item.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateStats() {
+      const entries = getEntries();
+      const total = entries.length;
+      const open = entries.filter(x => x.status === "Open").length;
+      const progress = entries.filter(x => x.status === "In Progress").length;
+      const done = entries.filter(x => x.status === "Done").length;
+
+      document.getElementById("totalEntries").textContent = total;
+      document.getElementById("openEntries").textContent = open;
+      document.getElementById("progressEntries").textContent = progress;
+      document.getElementById("doneEntries").textContent = done;
+    }
+
+    function drawBarChart() {
+      const canvas = document.getElementById("categoryChart");
+      const ctx = canvas.getContext("2d");
+      const entries = getEntries();
+
+      const counts = {};
+      Object.keys(categoryColors).forEach(cat => counts[cat] = 0);
+      entries.forEach(entry => {
+        counts[entry.category] = (counts[entry.category] || 0) + 1;
+      });
+
+      const categories = Object.keys(counts).filter(cat => counts[cat] > 0);
+      const values = categories.map(cat => counts[cat]);
+
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const legend = document.getElementById("categoryLegend");
+      legend.innerHTML = categories.length
+        ? categories.map(cat => `<span><i class="dot" style="background:${categoryColors[cat] || "#5fa8ff"}"></i>${cat}</span>`).join("")
+        : '<span>No category data yet.</span>';
+
+      if (!categories.length) {
+        ctx.fillStyle = "#c7d7f2";
+        ctx.font = "16px Arial";
+        ctx.fillText("No chart data yet.", 20, 40);
+        return;
+      }
+
+      const max = Math.max(...values, 1);
+      const padding = { top: 20, right: 20, bottom: 50, left: 48 };
+      const chartW = canvas.width - padding.left - padding.right;
+      const chartH = canvas.height - padding.top - padding.bottom;
+      const barSpace = chartW / categories.length;
+      const barW = Math.min(48, barSpace * 0.52);
+
+      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padding.top + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(padding.left + chartW, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#dce9ff";
+      ctx.font = "12px Arial";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const label = Math.round(max - (max / 4) * i);
+        const y = padding.top + (chartH / 4) * i + 4;
+        ctx.fillText(label, padding.left - 8, y);
+      }
+
+      categories.forEach((cat, i) => {
+        const value = counts[cat];
+        const x = padding.left + i * barSpace + (barSpace - barW) / 2;
+        const h = (value / max) * chartH;
+        const y = padding.top + chartH - h;
+
+        ctx.fillStyle = categoryColors[cat] || "#5fa8ff";
+        roundRect(ctx, x, y, barW, h, 10, true, false);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(value, x + barW / 2, y - 8);
+
+        ctx.fillStyle = "#dce9ff";
+        ctx.save();
+        ctx.translate(x + barW / 2, padding.top + chartH + 18);
+        ctx.rotate(-0.28);
+        ctx.fillText(cat, 0, 0);
+        ctx.restore();
+      });
+    }
+
+    function drawPieChart() {
+      const canvas = document.getElementById("statusChart");
+      const ctx = canvas.getContext("2d");
+      const entries = getEntries();
+
+      const data = [
+        { label: "Open", value: entries.filter(e => e.status === "Open").length, color: "#5fa8ff" },
+        { label: "In Progress", value: entries.filter(e => e.status === "In Progress").length, color: "#ffd166" },
+        { label: "Done", value: entries.filter(e => e.status === "Done").length, color: "#4dd4a4" }
+      ];
+
+      const total = data.reduce((sum, item) => sum + item.value, 0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      if (!total) {
+        ctx.fillStyle = "#c7d7f2";
+        ctx.font = "16px Arial";
+        ctx.fillText("No status data yet.", 20, 40);
+        return;
+      }
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 4;
+      const radius = 78;
+      let start = -Math.PI / 2;
+
+      data.forEach(item => {
+        const slice = (item.value / total) * Math.PI * 2;
+        if (slice <= 0) return;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + slice);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        start += slice;
+      });
+
+      ctx.beginPath();
+      ctx.fillStyle = "#0a1b33";
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(total, cx, cy - 2);
+      ctx.font = "12px Arial";
+      ctx.fillStyle = "#c7d7f2";
+      ctx.fillText("entries", cx, cy + 16);
+
+      let legendY = 22;
+      ctx.textAlign = "left";
+      data.forEach(item => {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(360, legendY - 10, 12, 12);
+        ctx.fillStyle = "#dce9ff";
+        ctx.font = "12px Arial";
+        ctx.fillText(`${item.label}: ${item.value}`, 378, legendY);
+        legendY += 24;
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      if (w < 2 * r) r = w / 2;
+      if (h < 2 * r) r = h / 2;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function printReport() {
+      window.print();
+    }
+
+    function renderAll() {
+      renderTable();
+      updateStats();
+      drawBarChart();
+      drawPieChart();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      document.getElementById("entryDate").value = `${yyyy}-${mm}-${dd}`;
+      renderAll();
+    });
+  </script>
+</body>
+</html>
